@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Numérico: Dieta de la Paraba Barba Azul</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        :root {
+            --primary: #006d77;
+            --secondary: #83c5be;
+            --accent: #e29578;
+            --background: #edf6f9;
+            --text: #2b2d42;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header-section {
+            text-align: center;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .header-section h1 { color: var(--primary); margin-top: 0; }
+        /* SECCIÓN DE DATOS DEL ESTUDIANTE */
+        .student-info {
+            background-color: var(--white);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-left: 5px solid var(--primary);
+        }
+
+        .student-info p {
+            margin: 5px 15px 5px 0;
+            font-size: 0.95em;
+        }
+
+        .highlight-text {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .image-gallery {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .animal-img {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 3px solid var(--secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .animal-img:hover {
+            transform: scale(1.05);
+        }
+        .food-gallery {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .food-img {
+            width: 200px; /* Un poco más pequeñas para que quepan las 3 */
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 2px solid var(--secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .food-img:hover {
+            transform: scale(1.05);
+        }
+        
+        .food-caption {
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--primary);
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .explanation-card {
+            background: var(--white);
+            padding: 25px;
+            border-left: 5px solid var(--accent);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .explanation-card h2 { color: var(--primary); margin-top: 0; }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) { .calculator-grid { grid-template-columns: 1fr; } }
+
+        .control-panel, .results-panel, .graph-panel {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .matrix-input {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .matrix-input label {
+            font-weight: bold;
+            font-size: 0.9em;
+            color: var(--primary);
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            background-color: #f8f9fa;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            flex: 1;
+        }
+
+        button:hover { background-color: #005f66; }
+        
+        button.btn-accent {
+            background-color: var(--accent);
+            font-weight: bold;
+            flex-basis: 100%;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        button.btn-accent:hover { background-color: #d17b5c; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th { background-color: var(--primary); color: var(--white); }
+        tr:nth-child(even) { background-color: #f9fdfd; }
+
+        .solucion-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #eaf4f4;
+            border-left: 4px solid var(--secondary);
+            border-radius: 4px;
+        }
+
+        /* Contenedor del gráfico 3D */
+        #plot3d {
+            width: 100%;
+            height: 500px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h1>Modelado Matemático: Homeostasis de la Paraba Barba Azul</h1>
+        <p>Una herramienta interactiva para evaluar sistemas de ecuaciones lineales aplicados a la biología computacional.</p>
+        
+        <div class="image-gallery">
+            <img src="image/paraba.jpeg" alt="Paraba Barba Azul" class="animal-img">
+            
+            <img src="image/paraba22.webp" alt="Alimento Paraba" class="animal-img">
+        </div>
+    </div>
+
+    <div class="student-info">
+        <p><strong>Estudiante:</strong> Misael Alejandro Del Carpio Gamboa</p>
+        <p><strong>Matrícula:</strong> <span class="highlight-text">1865593</span></p>
+        <p><strong>Materia:</strong> Métodos Numéricos (<span class="highlight-text">COM-254</span>)</p>
+        <p><strong>Universidad:</strong> Univ. Mayor de San Andrés (UMSA) - Informática</p>
+    </div>
+
+    <div class="explanation-card">
+        <h2>Descripción de los Escenarios (Contexto Biológico)</h2>
+        <p>El sistema busca equilibrar la ingesta diaria de macronutrientes para cumplir con el vector de demanda energética <b>(b)</b>. Nuestras tres variables son:</p>
+        
+        <div class="food-gallery">
+            <div>
+                <img src="image/motacu.jpg" alt="Palmera Motacú" class="food-img">
+                <div class="food-caption">x1: Motacú (Lípidos)</div>
+            </div>
+            <div>
+                <img src="image/totai.jpg" alt="Palmera Totaí" class="food-img">
+                <div class="food-caption">x2: Totaí (Proteínas)</div>
+            </div>
+            <div>
+                <img src="image/frutos.jpeg" alt="Frutos Silvestres" class="food-img">
+                <div class="food-caption">x3: Frutos (Carbohidratos)</div>
+            </div>
+        </div>
+
+        <ul>
+            <li><strong>Caso Ideal:</strong> El ave está en un ecosistema sano. Las fuentes de alimento están balanceadas, el sistema está bien condicionado y converge rápidamente.</li>
+            <li><strong>Caso Bajo Estrés:</strong> Época de anidación o sequía. El ave realiza un gasto calórico masivo. Los coeficientes se disparan, requiriendo algoritmos robustos.</li>
+            <li><strong>Caso Mal Condicionado:</strong> Escasez de diversidad. Dos alimentos son casi idénticos nutricionalmente (planos casi paralelos). Aquí es donde métodos básicos fallan y destaca el Gradiente Conjugado.</li>
+        </ul>
+    </div>
+
+    <div class="calculator-grid">
+        <div class="control-panel">
+            <h3 style="margin-top:0; color: var(--primary);">1. Configurar Ecuaciones</h3>
+            <div class="btn-group">
+                <button onclick="cargarEscenario('ideal')">Cargar Caso Ideal</button>
+                <button onclick="cargarEscenario('estres')">Cargar Bajo Estrés</button>
+                <button onclick="cargarEscenario('malcondicionado')">Cargar Mal Cond.</button>
+            </div>
+
+            <div class="matrix-input">
+                <label>x1 (Motacú)</label>
+                <label>x2 (Totaí)</label>
+                <label>x3 (Frutos)</label>
+                <label>b (Demanda)</label>
+                
+                <input type="number" id="a00" value="5">
+                <input type="number" id="a01" value="3">
+                <input type="number" id="a02" value="2">
+                <input type="number" id="b0" value="120">
+                
+                <input type="number" id="a10" value="1">
+                <input type="number" id="a11" value="4">
+                <input type="number" id="a12" value="1">
+                <input type="number" id="b1" value="50">
+                
+                <input type="number" id="a20" value="2">
+                <input type="number" id="a21" value="1">
+                <input type="number" id="a22" value="3">
+                <input type="number" id="b2" value="60">
+            </div>
+
+            <button class="btn-accent" onclick="procesarSistema()">Resolver y Analizar Convergencia</button>
+        </div>
+
+        <div class="results-panel">
+            <h3 style="margin-top:0; color: var(--primary);">2. Resultados y Convergencia</h3>
+            <div class="solucion-box" id="solucion-exacta">
+                Presiona "Resolver" para obtener los cálculos.
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Método Numérico</th>
+                        <th>Iteraciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Factorización LU (Directo)</td><td id="iter-lu">-</td></tr>
+                    <tr><td>Jacobi</td><td id="iter-jacobi">-</td></tr>
+                    <tr><td>Gauss-Seidel</td><td id="iter-gs">-</td></tr>
+                    <tr><td>SOR (ω = 1.25)</td><td id="iter-sor">-</td></tr>
+                    <tr><td>Gradiente Conjugado Precond.</td><td id="iter-cg">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="graph-panel">
+        <h3 style="margin-top:0; color: var(--primary);">3. Visualización de Planos en 3D</h3>
+        <p style="font-size: 0.9em; color: #666;">Puedes rotar el gráfico con el mouse. El punto donde las tres superficies se intersectan es la solución exacta del sistema.</p>
+        <div id="plot3d"></div>
+    </div>
+</div>
+
+<script>
+    // --- LÓGICA DE INTERFAZ ---
+    function cargarEscenario(tipo) {
+        const escenarios = {
+            'ideal': [[5,3,2, 120], [1,4,1, 50], [2,1,3, 60]],
+            'estres': [[50,30,20, 1200], [10,40,10, 500], [20,10,30, 600]],
+            'malcondicionado': [[5, 3.000, 3.001, 120], [1, 4.000, 3.999, 50], [2, 1.000, 0.998, 60]]
+        };
+        let datos = escenarios[tipo];
+        for(let i=0; i<3; i++) {
+            document.getElementById(`a${i}0`).value = datos[i][0];
+            document.getElementById(`a${i}1`).value = datos[i][1];
+            document.getElementById(`a${i}2`).value = datos[i][2];
+            document.getElementById(`b${i}`).value = datos[i][3];
+        }
+        // Graficar automáticamente al cargar un escenario
+        procesarSistema();
+    }
+
+    function procesarSistema() {
+        let A = [
+            [parseFloat(document.getElementById('a00').value), parseFloat(document.getElementById('a01').value), parseFloat(document.getElementById('a02').value)],
+            [parseFloat(document.getElementById('a10').value), parseFloat(document.getElementById('a11').value), parseFloat(document.getElementById('a12').value)],
+            [parseFloat(document.getElementById('a20').value), parseFloat(document.getElementById('a21').value), parseFloat(document.getElementById('a22').value)]
+        ];
+        let B = [
+            parseFloat(document.getElementById('b0').value),
+            parseFloat(document.getElementById('b1').value),
+            parseFloat(document.getElementById('b2').value)
+        ];
+
+        let exact = resolverLU(A, B);
+        if(exact) {
+            document.getElementById('solucion-exacta').innerHTML = 
+                `<b>Solución Teórica (LU):</b><br>
+                x1 (Motacú) = ${exact[0].toFixed(4)} g<br>
+                x2 (Totaí) = ${exact[1].toFixed(4)} g<br>
+                x3 (Frutos) = ${exact[2].toFixed(4)} g`;
+            document.getElementById('iter-lu').innerText = "Exacto (N/A)";
+            
+            // Llamar a la función de graficado si la matriz es válida
+            graficar3D(A, B);
+        } else {
+            document.getElementById('solucion-exacta').innerHTML = "<b>Error:</b> El sistema no se puede resolver mediante LU sin pivoteo.";
+            document.getElementById('plot3d').innerHTML = "<p style='color:red; text-align:center;'>No se puede graficar un sistema singular.</p>";
+            return;
+        }
+
+        document.getElementById('iter-jacobi').innerText = metodoIterativo(A, B, 'jacobi');
+        document.getElementById('iter-gs').innerText = metodoIterativo(A, B, 'gs');
+        document.getElementById('iter-sor').innerText = metodoIterativo(A, B, 'sor', 1.25);
+        document.getElementById('iter-cg').innerText = gradienteConjugadoPrecondicionado(A, B);
+    }
+
+    // --- GRÁFICOS 3D (PLOTLY) ---
+    function graficar3D(A, B) {
+        // Rango para evaluar x1 y x2
+        let size = 20;
+        let x1_vals = [], x2_vals = [];
+        for (let i = -10; i <= size; i+=2) {
+            x1_vals.push(i);
+            x2_vals.push(i);
+        }
+
+        // Arrays para guardar los valores de z (x3) de cada ecuación
+        let z1 = [], z2 = [], z3 = [];
+
+        for (let i = 0; i < x2_vals.length; i++) {
+            let row1 = [], row2 = [], row3 = [];
+            for (let j = 0; j < x1_vals.length; j++) {
+                let x1 = x1_vals[j];
+                let x2 = x2_vals[i];
+                // Despejando x3 = (b - a00*x1 - a01*x2) / a02
+                row1.push((B[0] - A[0][0]*x1 - A[0][1]*x2) / (A[0][2] || 0.0001));
+                row2.push((B[1] - A[1][0]*x1 - A[1][1]*x2) / (A[1][2] || 0.0001));
+                row3.push((B[2] - A[2][0]*x1 - A[2][1]*x2) / (A[2][2] || 0.0001));
+            }
+            z1.push(row1);
+            z2.push(row2);
+            z3.push(row3);
+        }
+
+        let trace1 = { z: z1, x: x1_vals, y: x2_vals, type: 'surface', name: 'Ec 1 (Energía)', opacity: 0.7, colorscale: 'Blues', showscale: false };
+        let trace2 = { z: z2, x: x1_vals, y: x2_vals, type: 'surface', name: 'Ec 2 (Calcio)', opacity: 0.7, colorscale: 'Greens', showscale: false };
+        let trace3 = { z: z3, x: x1_vals, y: x2_vals, type: 'surface', name: 'Ec 3 (Fósforo)', opacity: 0.7, colorscale: 'Oranges', showscale: false };
+
+        let layout = {
+            margin: { l: 0, r: 0, b: 0, t: 0 },
+            scene: {
+                xaxis: { title: 'x1 (Motacú)' },
+                yaxis: { title: 'x2 (Totaí)' },
+                zaxis: { title: 'x3 (Frutos)' }
+            }
+        };
+
+        Plotly.newPlot('plot3d', [trace1, trace2, trace3], layout);
+    }
+
+    // --- MÉTODOS NUMÉRICOS (Mantienen el código de la respuesta anterior) ---
+    function resolverLU(A, B) {
+        let n = 3; let L = [[0,0,0],[0,0,0],[0,0,0]]; let U = [[0,0,0],[0,0,0],[0,0,0]];
+        for (let i = 0; i < n; i++) {
+            for (let k = i; k < n; k++) {
+                let sum = 0; for (let j = 0; j < i; j++) sum += (L[i][j] * U[j][k]);
+                U[i][k] = A[i][k] - sum;
+            }
+            for (let k = i; k < n; k++) {
+                if (i === k) L[i][i] = 1;
+                else {
+                    let sum = 0; for (let j = 0; j < i; j++) sum += (L[k][j] * U[j][i]);
+                    if (U[i][i] === 0) return null;
+                    L[k][i] = (A[k][i] - sum) / U[i][i];
+                }
+            }
+        }
+        let y = [0, 0, 0];
+        for (let i = 0; i < n; i++) {
+            let sum = 0; for (let j = 0; j < i; j++) sum += L[i][j] * y[j];
+            y[i] = B[i] - sum;
+        }
+        let x = [0, 0, 0];
+        for (let i = n - 1; i >= 0; i--) {
+            let sum = 0; for (let j = i + 1; j < n; j++) sum += U[i][j] * x[j];
+            x[i] = (y[i] - sum) / U[i][i];
+        }
+        return x;
+    }
+
+    function metodoIterativo(A, B, tipo, w = 1.0) {
+        let x = [0, 0, 0]; let maxIter = 1000; let tol = 1e-6;
+        for (let k = 0; k < maxIter; k++) {
+            let x_new = [...x]; let maxError = 0;
+            for (let i = 0; i < 3; i++) {
+                let suma = 0;
+                for (let j = 0; j < 3; j++) {
+                    if (i !== j) {
+                        let val = (tipo === 'jacobi') ? x[j] : x_new[j];
+                        suma += A[i][j] * val;
+                    }
+                }
+                let x_calc = (B[i] - suma) / A[i][i];
+                if (tipo === 'sor') x_new[i] = (1 - w) * x[i] + w * x_calc;
+                else x_new[i] = x_calc;
+                maxError = Math.max(maxError, Math.abs(x_new[i] - x[i]));
+            }
+            x = [...x_new];
+            if (maxError < tol) return k + 1;
+        }
+        return "> 1000 (Diverge)";
+    }
+
+    function gradienteConjugadoPrecondicionado(A, B) {
+        const dot = (v1, v2) => v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2];
+        const multMatVec = (mat, vec) => [
+            mat[0][0]*vec[0] + mat[0][1]*vec[1] + mat[0][2]*vec[2],
+            mat[1][0]*vec[0] + mat[1][1]*vec[1] + mat[1][2]*vec[2],
+            mat[2][0]*vec[0] + mat[2][1]*vec[1] + mat[2][2]*vec[2]
+        ];
+
+        let x = [0, 0, 0]; let r = [...B]; let z = [0, 0, 0]; let p = [0, 0, 0];
+        let tol = 1e-6; let maxIter = 1000; let r_dot_z_old = 0;
+
+        for (let k = 0; k < maxIter; k++) {
+            if (Math.sqrt(dot(r, r)) < tol) return k;
+
+            z[0] = r[0] / A[0][0]; z[1] = r[1] / A[1][1]; z[2] = r[2] / A[2][2];
+            let r_dot_z_new = dot(r, z);
+
+            if (k === 0) p = [...z];
+            else {
+                let beta = r_dot_z_new / r_dot_z_old;
+                p = [z[0] + beta * p[0], z[1] + beta * p[1], z[2] + beta * p[2]];
+            }
+
+            r_dot_z_old = r_dot_z_new;
+            let Ap = multMatVec(A, p);
+            let alpha = r_dot_z_new / dot(p, Ap);
+
+            x[0] += alpha * p[0]; x[1] += alpha * p[1]; x[2] += alpha * p[2];
+            r[0] -= alpha * Ap[0]; r[1] -= alpha * Ap[1]; r[2] -= alpha * Ap[2];
+        }
+        return "> 1000 (Diverge)";
+    }
+
+    // Inicializar la página con el caso ideal cargado
+    window.onload = function() {
+        cargarEscenario('ideal');
+    };
+</script>
+
+</body>
+</html>
